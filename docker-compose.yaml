@@ -2,15 +2,27 @@ services:
   jellyfin:
     container_name: jellyfin
     image: jellyfin/jellyfin:latest
-    network_mode: "host"
+    network_mode: bridge
+    ports:
+      - "8096:8096"
+      - "8920:8920"
+      - "7359:7359/udp"
+      - "1900:1900/udp"
     environment:
       - TZ=America/New_York
       - PUID=1000
       - PGID=1000
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
     volumes:
       - ./jellyfin-config:/config
       - ./jellyfin-cache:/cache
       - ${MEDIA_PATH}:/media
-    tmpfs:
-      - /cache/
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     restart: unless-stopped
